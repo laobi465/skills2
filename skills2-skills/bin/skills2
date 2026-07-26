@@ -1,0 +1,339 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILLS_DIR="$(dirname "$SCRIPT_DIR")"
+SKILLS_JSON="$SKILLS_DIR/skills.json"
+VERSION="1.0.0"
+
+if [[ -t 1 ]]; then
+  RED='\033[0;31m'
+  GREEN='\033[0;32m'
+  YELLOW='\033[1;33m'
+  BLUE='\033[0;34m'
+  MAGENTA='\033[0;35m'
+  CYAN='\033[0;36m'
+  BOLD='\033[1m'
+  NC='\033[0m'
+else
+  RED=''
+  GREEN=''
+  YELLOW=''
+  BLUE=''
+  MAGENTA=''
+  CYAN=''
+  BOLD=''
+  NC=''
+fi
+
+print_version() {
+  echo -e "${BOLD}skills2${NC} version ${GREEN}${VERSION}${NC}"
+}
+
+print_help() {
+  cat <<EOF
+${BOLD}skills2${NC} - Skills CLI Tool
+
+${BOLD}USAGE:${NC}
+  skills2 <command> [arguments]
+
+${BOLD}COMMANDS:${NC}
+  ${GREEN}list${NC}          List all skills in a table format
+  ${GREEN}show${NC} <name>   Show skill content by name or trigger
+  ${GREEN}copy${NC} <name>   Copy skill content to clipboard
+  ${GREEN}help${NC}          Show this help message
+  ${GREEN}version${NC}       Show version information
+
+${BOLD}OPTIONS:${NC}
+  ${YELLOW}-h, --help${NC}    Show help information
+  ${YELLOW}-v, --version${NC} Show version information
+
+${BOLD}EXAMPLES:${NC}
+  skills2 list
+  skills2 show bug-debugging
+  skills2 show prd
+  skills2 copy prd-generation
+EOF
+}
+
+parse_skills_json() {
+  local count=0
+  local current_field=""
+  local current_name=""
+  local current_chinese=""
+  local current_triggers=""
+  local current_path=""
+  local in_triggers=false
+  local trigger_idx=0
+
+  while IFS= read -r line; do
+    line=$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+
+    if [[ "$line" == "{" ]]; then
+      current_name=""
+      current_chinese=""
+      current_triggers=""
+      current_path=""
+      in_triggers=false
+      trigger_idx=0
+    elif [[ "$line" == "}," || "$line" == "}" ]]; then
+      count=$((count + 1))
+      eval "SKILL_NAME_${count}=\"$current_name\""
+      eval "SKILL_CHINESE_${count}=\"$current_chinese\""
+      eval "SKILL_TRIGGERS_${count}=\"$current_triggers\""
+      eval "SKILL_PATH_${count}=\"$current_path\""
+    elif [[ "$line" == *'"name":'* ]]; then
+      current_name=$(echo "$line" | sed 's/.*"name":[[:space:]]*"\([^"]*\)".*/\1/')
+    elif [[ "$line" == *'"chinese_name":'* ]]; then
+      current_chinese=$(echo "$line" | sed 's/.*"chinese_name":[[:space:]]*"\([^"]*\)".*/\1/')
+    elif [[ "$line" == *'"triggers":'* ]]; then
+      in_triggers=true
+      trigger_idx=0
+      if [[ "$line" == *'['* ]]; then
+        if [[ "$line" == *']'* ]]; then
+          in_triggers=false
+          local content
+          content=$(echo "$line" | sed 's/.*"triggers":[[:space:]]*\[\([^]]*\)\].*/\1/')
+          if [[ -n "$content" ]]; then
+            current_triggers=$(echo "$content" | sed 's/"//g' | sed 's/,/, /g')
+          fi
+        fi
+      fi
+    elif [[ "$in_triggers" == "true" ]]; then
+      if [[ "$line" == *']'* ]]; then
+        in_triggers=false
+      elif [[ "$line" == *'"'* ]]; then
+        local trigger
+        trigger=$(echo "$line" | sed 's/.*"\([^"]*\)".*/\1/')
+        if [[ -n "$current_triggers" ]]; then
+          current_triggers="$current_triggers, $trigger"
+        else
+          current_triggers="$trigger"
+        fi
+      fi
+    elif [[ "$line" == *'"path":'* ]]; then
+      current_path=$(echo "$line" | sed 's/.*"path":[[:space:]]*"\([^"]*\)".*/\1/')
+    fi
+  done < "$SKILLS_JSON"
+
+  SKILL_COUNT=$count
+}
+
+find_skill_by_name_or_trigger() {
+  local query="$1"
+  local i
+
+  for ((i=1; i<=SKILL_COUNT; i++)); do
+    local name
+    local triggers
+    eval "name=\$SKILL_NAME_${i}"
+    eval "triggers=\$SKILL_TRIGGERS_${i}"
+
+    if [[ "$name" == "$query" ]]; then
+      echo "$i"
+      return 0
+    fi
+
+    local IFS=','
+    for trigger in $triggers; do
+      trigger=$(echo "$trigger" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+      if [[ "$trigger" == "$query" ]]; then
+        echo "$i"
+        return 0
+      fi
+    done
+  done
+
+  echo ""
+  return 1
+}
+
+list_skills() {
+  parse_skills_json
+
+  echo -e "${BOLD}${CYAN}Available Skills:${NC}"
+  echo ""
+
+  local idx_width=4
+  local name_width=10
+  local chinese_width=10
+
+  local i
+  for ((i=1; i<=SKILL_COUNT; i++)); do
+    local name chinese
+    eval "name=\$SKILL_NAME_${i}"
+    eval "chinese=\$SKILL_CHINESE_${i}"
+    [[ ${#name} -gt $name_width ]] && name_width=${#name}
+    [[ ${#chinese} -gt $chinese_width ]] && chinese_width=${#chinese}
+  done
+
+  local header
+  header=$(printf "%-${idx_width}s %-${name_width}s %-${chinese_width}s %s" "序号" "名称" "中文名" "触发词")
+  echo -e "${BOLD}${YELLOW}$header${NC}"
+
+  local separator=""
+  local total_width=$((idx_width + name_width + chinese_width + 30))
+  for ((i=0; i<total_width; i++)); do
+    separator="${separator}-"
+  done
+  echo "$separator"
+
+  for ((i=1; i<=SKILL_COUNT; i++)); do
+    local name chinese triggers
+    eval "name=\$SKILL_NAME_${i}"
+    eval "chinese=\$SKILL_CHINESE_${i}"
+    eval "triggers=\$SKILL_TRIGGERS_${i}"
+    local row
+    row=$(printf "%-${idx_width}s %-${name_width}s %-${chinese_width}s %s" "$i" "$name" "$chinese" "$triggers")
+    echo -e "${GREEN}$row${NC}"
+  done
+
+  echo ""
+  echo -e "共 ${BOLD}${SKILL_COUNT}${NC} 个技能"
+}
+
+show_skill() {
+  local query="$1"
+
+  parse_skills_json
+
+  local idx
+  idx=$(find_skill_by_name_or_trigger "$query") || true
+
+  if [[ -z "$idx" ]]; then
+    echo -e "${RED}错误：${NC}未找到技能 '${BOLD}${query}${NC}'"
+    echo ""
+    echo -e "${YELLOW}可用技能列表：${NC}"
+    local i
+    for ((i=1; i<=SKILL_COUNT; i++)); do
+      local name triggers
+      eval "name=\$SKILL_NAME_${i}"
+      eval "triggers=\$SKILL_TRIGGERS_${i}"
+      echo -e "  ${GREEN}${name}${NC} (${triggers})"
+    done
+    return 1
+  fi
+
+  local path
+  eval "path=\$SKILL_PATH_${idx}"
+  local full_path="$SKILLS_DIR/$path"
+
+  if [[ ! -f "$full_path" ]]; then
+    echo -e "${RED}错误：${NC}技能文件不存在: $full_path"
+    return 1
+  fi
+
+  cat "$full_path"
+}
+
+find_clipboard_cmd() {
+  if command -v xclip &>/dev/null; then
+    echo "xclip -selection clipboard"
+    return 0
+  fi
+  if command -v xsel &>/dev/null; then
+    echo "xsel --clipboard --input"
+    return 0
+  fi
+  if command -v pbcopy &>/dev/null; then
+    echo "pbcopy"
+    return 0
+  fi
+  echo ""
+  return 1
+}
+
+copy_skill() {
+  local query="$1"
+
+  parse_skills_json
+
+  local idx
+  idx=$(find_skill_by_name_or_trigger "$query") || true
+
+  if [[ -z "$idx" ]]; then
+    echo -e "${RED}错误：${NC}未找到技能 '${BOLD}${query}${NC}'"
+    echo ""
+    echo -e "${YELLOW}可用技能列表：${NC}"
+    local i
+    for ((i=1; i<=SKILL_COUNT; i++)); do
+      local name triggers
+      eval "name=\$SKILL_NAME_${i}"
+      eval "triggers=\$SKILL_TRIGGERS_${i}"
+      echo -e "  ${GREEN}${name}${NC} (${triggers})"
+    done
+    return 1
+  fi
+
+  local path
+  eval "path=\$SKILL_PATH_${idx}"
+  local full_path="$SKILLS_DIR/$path"
+
+  if [[ ! -f "$full_path" ]]; then
+    echo -e "${RED}错误：${NC}技能文件不存在: $full_path"
+    return 1
+  fi
+
+  local clip_cmd
+  clip_cmd=$(find_clipboard_cmd) || true
+
+  if [[ -z "$clip_cmd" ]]; then
+    echo -e "${RED}错误：${NC}未找到剪贴板工具，请安装 xclip、xsel 或使用 macOS"
+    return 1
+  fi
+
+  cat "$full_path" | $clip_cmd
+
+  local name
+  eval "name=\$SKILL_NAME_${idx}"
+  echo -e "${GREEN}已复制技能 '${BOLD}${name}${NC}${GREEN}' 到剪贴板${NC}"
+}
+
+main() {
+  if [[ $# -eq 0 ]]; then
+    print_help
+    exit 0
+  fi
+
+  local cmd="$1"
+  shift
+
+  case "$cmd" in
+    -h|--help|help)
+      print_help
+      ;;
+    -v|--version|version)
+      print_version
+      ;;
+    list)
+      list_skills
+      ;;
+    show)
+      if [[ $# -eq 0 ]]; then
+        echo -e "${RED}错误：${NC}缺少技能名称参数"
+        echo ""
+        echo -e "用法: ${BOLD}skills2 show <name>${NC}"
+        exit 1
+      fi
+      show_skill "$1"
+      ;;
+    copy)
+      if [[ $# -eq 0 ]]; then
+        echo -e "${RED}错误：${NC}缺少技能名称参数"
+        echo ""
+        echo -e "用法: ${BOLD}skills2 copy <name>${NC}"
+        exit 1
+      fi
+      copy_skill "$1"
+      ;;
+    *)
+      echo -e "${RED}错误：${NC}未知命令 '${BOLD}${cmd}${NC}'"
+      echo ""
+      print_help
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

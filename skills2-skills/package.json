@@ -1,0 +1,7 @@
+{
+  "name": "skills2",
+  "version": "1.0.0",
+  "description": "面向 AI 智能体的全栈开发辅助技能集合，覆盖需求分析、开发、调试、部署全流程",
+  "main": "skills.json",
+  "skills": 13
+}
