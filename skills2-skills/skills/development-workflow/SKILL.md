@@ -49,7 +49,9 @@ triggers: ["dev-flow", "develop"]
 5. 自动生成 初始基础数据SQL（管理员、角色、菜单、权限）
 6. 检查表冗余、字段不合理、缺少字段，自动优化
 
-## 三、第三步：后端完整开发规范（ThinkPHP8）
+## 三、第三步：后端完整开发规范
+
+> 适配用户实际后端框架（ThinkPHP / Spring Boot / Express / Django / Laravel / FastAPI 等）
 
 1. 基础架构初始化
 
@@ -88,7 +90,9 @@ triggers: ["dev-flow", "develop"]
 - 防重复提交
 - 数据越权判断
 
-## 四、第四步：前端完整开发规范（Vue3 Setup + Vite）
+## 四、第四步：前端完整开发规范
+
+> 适配用户实际前端框架（Vue3 / React / Angular / Svelte 等）
 
 1. 基础工程规范
 
@@ -96,7 +100,7 @@ triggers: ["dev-flow", "develop"]
 - axios完全封装（拦截器、401、403、500统一处理）
 - 路由懒加载 + 路由守卫
 - 动态权限菜单渲染
-- Pinia全局状态持久化
+- 全局状态管理持久化（如 Pinia / Redux 等）
 
 2. 页面开发标准
 

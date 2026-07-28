@@ -3,7 +3,7 @@
     "name": "bug-debugging",
     "chinese_name": "Bug调试",
     "version": "1.0.0",
-    "description": "当用户需要排查和调试代码Bug、报错信息、业务异常时使用，针对Vue3+ThinkPHP8技术栈提供完整闭环的Bug排查调试服务",
+    "description": "当用户需要排查和调试代码Bug、报错信息、业务异常时使用，支持任意前后端技术栈提供完整闭环的Bug排查调试服务",
     "triggers": ["bug-debug", "debug"],
     "path": "skills/bug-debugging/SKILL.md"
   },
@@ -91,7 +91,7 @@
     "name": "project-init",
     "chinese_name": "项目初始化",
     "version": "1.0.0",
-    "description": "当用户需要初始化项目、搭建项目骨架、项目脚手架时使用，针对Vue3+ThinkPHP8技术栈提供企业级工程化完整初始化方案",
+    "description": "当用户需要初始化项目、搭建项目骨架、项目脚手架时使用，支持任意前后端技术栈提供企业级工程化完整初始化方案",
     "triggers": ["init", "project-init"],
     "path": "skills/project-init/SKILL.md"
   },

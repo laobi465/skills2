@@ -6,7 +6,7 @@
 
 - 13 个专业技能，覆盖软件开发生命周期全流程
 - 每个技能配有快捷命令，一键触发
-- 针对 Vue3 + ThinkPHP8 技术栈深度优化
+- 支持任意前后端技术栈，不强制绑定特定框架
 - 结构化输出，可直接交付生产环境
 - 中英文双语支持，适配不同使用场景
 
@@ -24,7 +24,7 @@
 
 | 序号 | 技能名称 | 中文名 | 快捷命令 | 简要说明 |
 |------|----------|--------|----------|----------|
-| 1 | bug-debugging | Bug调试 | `bug-debug` / `debug` | 排查调试代码Bug、报错信息、业务异常，提供完整闭环的Bug排查调试服务 |
+| 1 | bug-debugging | Bug调试 | `bug-debug` / `debug` | 排查调试代码Bug、报错信息、业务异常，支持任意技术栈提供完整闭环的Bug排查调试服务 |
 | 2 | github-workflow | GitHub工作流 | `github` / `git-deploy` | GitHub代码拉取更新方案、部署方案、冲突处理、回滚方案，输出两套最适配的稳定方案 |
 | 3 | prd-generation | PRD生成 | `prd` / `write-prd` | 生成产品需求文档(PRD)，覆盖B端后台、SaaS系统、管理系统等场景 |
 | 4 | interactive-learning | 交互式学习 | `learn` / `study` | 交互式学习、一对一教学、边学边练、带问答自测的沉浸式学习 |
@@ -35,7 +35,7 @@
 | 9 | anti-hallucination | 防AI幻觉 | `truthful` / `no-hallucination` | 确保回答基于事实、防止AI编造内容、生成真实可运行代码，不确定内容标注待核实 |
 | 10 | requirements-interview | 需求访谈 | `interview` / `req-interview` | 项目需求访谈、需求调研、需求分析、挖掘业务细节，覆盖角色权限、业务流程、功能模块等全维度 |
 | 11 | page-prototype-design | 页面原型设计 | `prototype` / `design-prototype` | 设计页面原型、UI原型、页面布局设计，采用明亮清爽商务风，覆盖登录页、仪表盘、列表管理页等全类型页面 |
-| 12 | project-init | 项目初始化 | `init` / `project-init` | 初始化项目、搭建项目骨架、项目脚手架，针对Vue3+ThinkPHP8技术栈提供企业级工程化完整初始化方案 |
+| 12 | project-init | 项目初始化 | `init` / `project-init` | 初始化项目、搭建项目骨架、项目脚手架，支持任意前后端技术栈提供企业级工程化完整初始化方案 |
 | 13 | no-hardcoding | 禁止硬编码 | `no-hardcode` / `config-first` | 确保代码无硬编码、配置化、环境变量化，覆盖后端、前端、Python、PHP、Docker等多场景硬编码规避约束 |
 
 ## 安装说明

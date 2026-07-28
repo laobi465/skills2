@@ -3,7 +3,7 @@
     "original_file": "bug调试.txt",
     "name": "bug-debugging",
     "version": "1.0.0",
-    "description": "当用户需要排查和调试代码Bug、报错信息、业务异常时使用，针对Vue3+ThinkPHP8技术栈提供完整闭环的Bug排查调试服务",
+    "description": "当用户需要排查和调试代码Bug、报错信息、业务异常时使用，支持任意前后端技术栈提供完整闭环的Bug排查调试服务",
     "shortcuts": ["bug-debug", "debug"]
   },
   {
@@ -80,7 +80,7 @@
     "original_file": "项目初始化.txt",
     "name": "project-init",
     "version": "1.0.0",
-    "description": "当用户需要初始化项目、搭建项目骨架、项目脚手架时使用，针对Vue3+ThinkPHP8技术栈提供企业级工程化完整初始化方案",
+    "description": "当用户需要初始化项目、搭建项目骨架、项目脚手架时使用，支持任意前后端技术栈提供企业级工程化完整初始化方案",
     "shortcuts": ["init", "project-init"]
   },
   {

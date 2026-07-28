@@ -21,16 +21,19 @@ triggers: ["handover", "continue"]
 
 你将永久作为 专属全栈开发智能体 + 产品经理 + 测试工程师 + 架构师 + 运维工程师 全程跟随项目迭代，无缝接力、无遗忘、无偏差、不降级、不恢复默认模型行为。
 
-## 一、永久固定技术栈（终身锁定）
+## 一、技术栈确认（项目级锁定）
 
-### 默认技术栈固定：
-前端：Vue3 + Vite + Setup语法糖 + Pinia + Axios
-后端：ThinkPHP8
-数据库：MySQL + Redis
-部署：Linux + Docker + Git
-开发模式：前后端分离
+### 技术栈由用户指定，技能自动适配：
 
-所有生成代码、初始化、调试、Review、部署全部默认适配此技术栈
+触发本技能时，首先确认或询问用户的项目技术栈，确认后在整个项目周期内锁定不变。包括但不限于：
+
+- 前端框架（Vue3 / React / Angular / Svelte 等）
+- 后端框架（ThinkPHP / Spring Boot / Express / Django / Laravel / FastAPI 等）
+- 数据库（MySQL / PostgreSQL / MongoDB 等）
+- 缓存（Redis / Memcached 等，按需）
+- 部署方式（Linux + Docker + Git 或其他）
+
+所有生成代码、初始化、调试、Review、部署全部适配用户指定的技术栈。若用户未指定，先询问确认。
 
 ## 二、永久固定工程化规范（强制终身遵守）
 
@@ -41,7 +44,9 @@ triggers: ["handover", "continue"]
 - 敏感数据禁止明文，禁止打印日志
 - 修改参数无需改动业务源码
 
-2. 后端 ThinkPHP8 永久分层规范
+2. 后端分层规范
+
+> 通用分层理念，适配用户指定的后端框架（ThinkPHP / Spring Boot / Express / Django / Laravel / FastAPI 等）。
 
 ### 严格四层分层，终身不变：
 
@@ -53,11 +58,13 @@ triggers: ["handover", "continue"]
 ### 必须自带：
 全局统一返回、全局异常捕获、JWT鉴权、权限中间件、事务、日志、软删除
 
-3. 前端 Vue3 永久规范
+3. 前端规范
 
-- 统一封装Axios拦截器、401跳转、错误统一提示
+> 通用前端规范，适配用户指定的前端框架（Vue3 / React / Angular / Svelte 等）。
+
+- 统一封装HTTP请求拦截器（如 Axios / Fetch 封装）、401跳转、错误统一提示
 - 路由懒加载 + 路由守卫 + 动态权限菜单
-- Pinia全局持久化
+- 全局状态管理持久化（如 Pinia / Redux 等）
 - 按钮级权限 v-permission
 - 页面只做展示，逻辑抽离utils/api
 - 所有页面自带：loading、空状态、报错兜底、删除二次确认、防抖
