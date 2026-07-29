@@ -39,6 +39,24 @@
 | 13 | no-hardcoding | 禁止硬编码 | `no-hardcode` / `config-first` | 确保代码无硬编码、配置化、环境变量化，覆盖后端、前端、Python、PHP、Docker等多场景硬编码规避约束 |
 | 14 | env-security | env配置安全规范 | `env-security` / `env-spec` | 强制执行env白名单制度，数据库/Redis/APP基础参数可存env，第三方业务密钥、SMTP邮箱凭证严禁写入env，配套密钥管理方案 |
 
+## 核心规则自动加载
+
+将**防AI幻觉**、**env配置安全规范**、**禁止硬编码**三条规则整合为 `CORE_RULES.md`，作为每次对话的硬性前置规则，对话全程强制生效，无例外、无折中。所有回答、代码生成、配置输出、文档撰写、方案设计均必须刚性遵守。
+
+### 使用方式
+
+```bash
+# 查看核心规则
+skills2 core
+
+# 复制核心规则到剪贴板（粘贴到AI对话前）
+skills2 core-copy
+```
+
+### 自动加载配置
+
+各平台可将 `CORE_RULES.md` 内容配置为系统提示词（System Prompt）或自定义指令（Custom Instructions），实现每次对话自动加载核心规则。详见 [docs/auto-load.md](docs/auto-load.md)。
+
 ## 安装说明
 
 > 待补充

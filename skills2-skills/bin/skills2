@@ -5,6 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_DIR="$(dirname "$SCRIPT_DIR")"
 SKILLS_JSON="$SKILLS_DIR/skills.json"
+CORE_RULES="$SKILLS_DIR/CORE_RULES.md"
 VERSION="1.0.0"
 
 if [[ -t 1 ]]; then
@@ -42,6 +43,8 @@ ${BOLD}COMMANDS:${NC}
   ${GREEN}list${NC}          List all skills in a table format
   ${GREEN}show${NC} <name>   Show skill content by name or trigger
   ${GREEN}copy${NC} <name>   Copy skill content to clipboard
+  ${GREEN}core${NC}          输出核心规则全文（防AI幻觉+禁止硬编码+env安全规范）
+  ${GREEN}core-copy${NC}     复制核心规则到剪贴板
   ${GREEN}help${NC}          Show this help message
   ${GREEN}version${NC}       Show version information
 
@@ -54,6 +57,8 @@ ${BOLD}EXAMPLES:${NC}
   skills2 show bug-debugging
   skills2 show prd
   skills2 copy prd-generation
+  skills2 core
+  skills2 core-copy
 EOF
 }
 
@@ -290,6 +295,34 @@ copy_skill() {
   echo -e "${GREEN}已复制技能 '${BOLD}${name}${NC}${GREEN}' 到剪贴板${NC}"
 }
 
+show_core_rules() {
+  if [[ ! -f "$CORE_RULES" ]]; then
+    echo -e "${RED}错误：${NC}核心规则文件不存在: $CORE_RULES"
+    return 1
+  fi
+
+  cat "$CORE_RULES"
+}
+
+copy_core_rules() {
+  if [[ ! -f "$CORE_RULES" ]]; then
+    echo -e "${RED}错误：${NC}核心规则文件不存在: $CORE_RULES"
+    return 1
+  fi
+
+  local clip_cmd
+  clip_cmd=$(find_clipboard_cmd) || true
+
+  if [[ -z "$clip_cmd" ]]; then
+    echo -e "${RED}错误：${NC}未找到剪贴板工具，请安装 xclip、xsel 或使用 macOS"
+    return 1
+  fi
+
+  cat "$CORE_RULES" | $clip_cmd
+
+  echo -e "${GREEN}已复制核心规则到剪贴板${NC}"
+}
+
 main() {
   if [[ $# -eq 0 ]]; then
     print_help
@@ -326,6 +359,12 @@ main() {
         exit 1
       fi
       copy_skill "$1"
+      ;;
+    core)
+      show_core_rules
+      ;;
+    core-copy)
+      copy_core_rules
       ;;
     *)
       echo -e "${RED}错误：${NC}未知命令 '${BOLD}${cmd}${NC}'"
