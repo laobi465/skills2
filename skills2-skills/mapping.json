@@ -89,5 +89,12 @@
     "version": "1.0.0",
     "description": "当用户需要确保代码无硬编码、配置化、环境变量化时使用，覆盖后端、前端、Python、PHP、Docker等多场景硬编码规避约束",
     "shortcuts": ["no-hardcode", "config-first"]
+  },
+  {
+    "original_file": "用户新增",
+    "name": "env-security",
+    "version": "1.0.0",
+    "description": "当用户需要编写.env配置文件、生成配置模板、代码评审、对接第三方服务、设计部署方案时使用，强制执行env白名单制度，确保第三方业务密钥、SMTP邮箱凭证严禁写入env文件",
+    "shortcuts": ["env-security", "env-spec"]
   }
 ]
