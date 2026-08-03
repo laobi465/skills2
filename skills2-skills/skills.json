@@ -83,7 +83,7 @@
     "name": "page-prototype-design",
     "chinese_name": "页面原型设计",
     "version": "1.0.0",
-    "description": "当用户需要设计页面原型、UI原型、页面布局设计时使用，采用明亮清爽商务风，覆盖登录页、仪表盘、列表管理页等全类型页面",
+    "description": "当用户需要设计页面原型、UI原型、页面布局设计时使用，支持用户指定任意设计风格，覆盖登录页、仪表盘、列表管理页等全类型页面",
     "triggers": ["prototype", "design-prototype"],
     "path": "skills/page-prototype-design/SKILL.md"
   },
